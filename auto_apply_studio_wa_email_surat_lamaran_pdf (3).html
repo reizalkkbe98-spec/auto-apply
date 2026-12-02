@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto-Apply Studio — WA, Email & Surat Lamaran PDF</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #f8f6f1;
+      --bg-card: #ffffff;
+      --bg-subtle: #fcfbf8;
+      --border-warm: #e5e0d5;
+      --ink-main: #141413;
+      --ink-muted: #6f6b63;
+      --accent-forest: #1f4d3a;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink-main);
+      margin: 0;
+    }
+
+    .font-editorial {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    .tab-active {
+      color: #141413;
+      font-weight: 700;
+      border-bottom: 2px solid #141413;
+    }
+
+    .tab-inactive {
+      color: #6f6b63;
+      font-weight: 500;
+    }
+
+    .a4-sheet {
+      width: 100%;
+      max-width: 210mm;
+      background: #ffffff;
+      color: #111111;
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      font-size: 11pt;
+      line-height: 1.42;
+      padding: 16mm 18mm;
+      margin: 0 auto;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e5e0d5;
+    }
+
+    /* Print Isolation: Strictly 1 single A4 page, hide all UI & edit forms */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 16mm;
+      }
+
+      html, body {
+        width: 210mm !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+
+      body * {
+        visibility: hidden !important;
+      }
+
+      header,
+      #toast,
+      #tab-tracker,
+      #tab-profile,
+      #tab-studio > div:first-child,
+      #tab-studio > div:nth-child(2) > div:not(#surat-card-wrapper),
+      #surat-card-header,
+      #surat-editor-details,
+      details {
+        display: none !important;
+      }
+
+      main,
+      #tab-studio,
+      #tab-studio > div:nth-child(2),
+      #surat-card-wrapper,
+      #surat-sheet-outer {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+
+      #print-surat-area,
+      #print-surat-area * {
+        visibility: visible !important;
+      }
+
+      #print-surat-area {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 0 !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        font-family: 'Times New Roman', Times, Georgia, serif !important;
+        font-size: 10.5pt !important;
+        line-height: 1.38 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#1f4d3a] selection:text-white">
+
+  <!-- Top Header -->
+  <header class="bg-[#fcfbf8]/95 backdrop-blur border-b border-[#e5e0d5] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3.5 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-[#141413] text-[#fcfbf8] flex items-center justify-center font-editorial text-lg font-semibold shadow-sm shrink-0">
+            R.
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-editorial text-xl font-semibold tracking-tight text-[#141413] leading-none">
+                Auto-Apply Studio
+              </h1>
+              <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ebe6da] text-[#3c3a35]">
+                WA · Email · PDF
+              </span>
+            </div>
+            <p class="text-xs text-[#6f6b63] mt-1">
+              Personalisasi lamaran kerja cepat, aman, serta cetak Surat Lamaran A4 siap kirim
+            </p>
+          </div>
+        </div>
+
+        <nav class="flex items-center gap-6 text-sm border-t sm:border-t-0 pt-2.5 sm:pt-0 border-[#e5e0d5]">
+          <button type="button" onclick="switchTab('studio')" id="nav-studio" class="pb-1.5 tab-active transition cursor-pointer">
+            Apply Studio
+          </button>
+          <button type="button" onclick="switchTab('tracker')" id="nav-tracker" class="pb-1.5 tab-inactive transition cursor-pointer">
+            Riwayat (<span id="tracker-count">0</span>)
+          </button>
+          <button type="button" onclick="switchTab('profile')" id="nav-profile" class="pb-1.5 tab-inactive transition cursor-pointer">
+            Profil, CV & TTD
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-[#141413] text-[#fcfbf8] text-xs font-medium px-4 py-3 rounded-2xl shadow-xl border border-white/10"></div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+
+    <!-- ==================== TAB 1: APPLY STUDIO ==================== -->
+    <section id="tab-studio" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT PANEL: Job Input & Controls (5 cols) -->
+      <div class="lg:col-span-5 space-y-5">
+
+        <!-- Raw Job Text Extractor -->
+        <div class="bg-white rounded-3xl border border-[#e5e0d5] p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#3c3a35]">1. Ekstrak Info Loker Cepat</span>
+            <button type="button" onclick="parseRawJobText()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#ebe6da] hover:bg-[#dfd8c8] text-[#141413] transition cursor-pointer">
+              Isi Form Otomatis
+            </button>
+          </div>
+          <textarea id="raw-job-text" rows="3" placeholder="Tempel (paste) teks info lowongan dari WA / Instagram / LinkedIn di sini untuk mengekstrak email, nomor WA, dan posisi..." class="w-full text-xs rounded-2xl border border-[#dcd6c8] bg-[#fcfbf8] p-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#141413]"></textarea>
+        </div>
+
+        <!-- Structured Job Details -->
+        <div class="bg-white rounded-3xl border border-[#e5e0d5] p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="font-editorial text-lg font-semibold text-[#141413]">2. Detail Lowongan Tujuan</h2>
+              <span id="editing-mode-badge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                Mode Edit Riwayat
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="startNewApplication()" class="text-xs font-semibold px-2.5 py-1 rounded-xl bg-[#1f4d3a] text-white hover:bg-[#173a2b] transition cursor-pointer">
+                + Lamaran Baru
+              </button>
+              <button type="button" onclick="resetJobForm()" class="text-xs font-medium text-[#6f6b63] hover:text-[#141413] underline cursor-pointer">
+                Reset Form
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Posisi Dilamar *</label>
+              <input id="job-role" type="text" placeholder="cth: Staff Administrasi" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#141413]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Perusahaan / Instansi *</label>
+              <input id="job-company" type="text" placeholder="cth: PT Maju Bersama" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#141413]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Nomor WA HRD</label>
+              <input id="job-wa" type="text" placeholder="cth: 081234567890" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#141413]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Email HRD</label>
+              <input id="job-email" type="email" placeholder="cth: hrd@perusahaan.com" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#141413]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Kota / Sistem Kerja</label>
+              <input id="job-location" type="text" placeholder="cth: Bandung / WFO" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#141413]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Preset Gaya Bahasa</label>
+              <select id="job-preset" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#141413]">
+                <option value="admin">Administrasi & Operasional</option>
+                <option value="tech">Web, Data & AI Workflow</option>
+                <option value="creative">Konten & Kreatif</option>
+                <option value="general">Umum / Profesional Formal</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Estimasi / Ekspektasi Gaji <span class="font-normal text-[#6f6b63]">(Opsional — kosongkan jika tidak perlu)</span></label>
+            <input id="job-salary" type="text" placeholder="cth: Rp 4.500.000 - Rp 5.500.000 (Negosiasi)" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#141413]" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Kualifikasi Utama / Catatan Loker</label>
+            <textarea id="job-req" rows="2" placeholder="cth: Menguasai Ms. Excel, teliti input data, siap bekerja sesuai target..." class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] p-2.5 focus:outline-none focus:ring-2 focus:ring-[#141413]"></textarea>
+          </div>
+
+          <!-- CV Mode Selection -->
+          <div class="rounded-2xl bg-[#f8f6f1] border border-[#e5e0d5] p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#141413]">Mode Lampiran CV</span>
+              <span id="cv-status-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#ebe6da] text-[#3c3a35]">
+                Link CV Siap
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <label class="cursor-pointer">
+                <input type="radio" name="cvMode" value="link" class="peer sr-only" checked />
+                <div class="text-center py-2 px-2 rounded-xl border border-[#dcd6c8] bg-white peer-checked:bg-[#141413] peer-checked:text-white peer-checked:border-[#141413] font-semibold transition">
+                  Link CV
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="cvMode" value="pdf" class="peer sr-only" />
+                <div class="text-center py-2 px-2 rounded-xl border border-[#dcd6c8] bg-white peer-checked:bg-[#141413] peer-checked:text-white peer-checked:border-[#141413] font-semibold transition">
+                  File PDF
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="cvMode" value="both" class="peer sr-only" />
+                <div class="text-center py-2 px-2 rounded-xl border border-[#dcd6c8] bg-white peer-checked:bg-[#141413] peer-checked:text-white peer-checked:border-[#141413] font-semibold transition">
+                  Link + PDF
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button type="button" onclick="generateMessages()" class="w-full py-3 px-4 rounded-2xl bg-[#141413] hover:bg-[#2a2927] text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+            Generate Pesan WA, Email & Surat Lamaran
+          </button>
+        </div>
+
+        <!-- Save / Tracker Quick Action -->
+        <div class="bg-white rounded-3xl border border-[#e5e0d5] p-4 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="text-xs text-[#6f6b63]">
+            Simpan draf atau catat lamaran ke <strong class="text-[#141413]">Riwayat</strong>.
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" onclick="saveApplication('Draft')" class="px-3.5 py-2 rounded-xl border border-[#dcd6c8] hover:bg-[#f8f6f1] text-xs font-semibold text-[#141413] transition cursor-pointer">
+              Simpan Draft
+            </button>
+            <button type="button" onclick="saveApplication('Terkirim')" class="px-4 py-2 rounded-xl bg-[#1f4d3a] hover:bg-[#173a2b] text-xs font-semibold text-white transition cursor-pointer">
+              Tandai Terkirim
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: Outputs (WA, Email, and A4 Cover Letter PDF) (7 cols) -->
+      <div class="lg:col-span-7 space-y-5">
+
+        <!-- Output Card 1: WhatsApp -->
+        <div class="bg-white rounded-3xl border border-[#e5e0d5] p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              <h3 class="font-editorial text-lg font-semibold text-[#141413]">Pesan WhatsApp</h3>
+              <span id="wa-target-display" class="text-xs text-[#6f6b63]"></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="copyText('out-wa', 'Pesan WA berhasil disalin!')" class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-[#dcd6c8] hover:bg-[#f8f6f1] text-[#141413] transition cursor-pointer">
+                Salin Teks
+              </button>
+              <button type="button" onclick="downloadStoredPdf()" class="pdf-dl-btn hidden text-xs font-semibold px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 transition cursor-pointer">
+                Unduh PDF CV
+              </button>
+              <a id="btn-open-wa" href="#" target="_blank" rel="noopener noreferrer" onclick="return handleWaAnchorClick(event)" class="inline-flex items-center text-xs font-semibold px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white transition">
+                Buka WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <textarea id="out-wa" rows="5" placeholder="Klik 'Generate Pesan WA, Email & Surat Lamaran' untuk membuat pesan WhatsApp terpersonalisasi..." class="w-full text-sm rounded-2xl border border-[#dcd6c8] bg-[#fcfbf8] p-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-700"></textarea>
+
+          <p id="wa-pdf-hint" class="hidden text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            Catatan: Tautan WhatsApp otomatis mengisi teks pesan. Lampirkan file PDF CV / Surat Lamaran secara manual di ruang chat WA setelah terbuka.
+          </p>
+        </div>
+
+        <!-- Output Card 2: Email -->
+        <div class="bg-white rounded-3xl border border-[#e5e0d5] p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-700"></span>
+              <h3 class="font-editorial text-lg font-semibold text-[#141413]">Draft Email Lamaran</h3>
+              <span id="email-target-display" class="text-xs text-[#6f6b63]"></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="copyFullEmail(false)" class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-[#dcd6c8] hover:bg-[#f8f6f1] text-[#141413] transition cursor-pointer">
+                Salin Subject & Isi
+              </button>
+              <button type="button" onclick="downloadStoredPdf()" class="pdf-dl-btn hidden text-xs font-semibold px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 transition cursor-pointer">
+                Unduh PDF CV
+              </button>
+              <a id="btn-open-gmail" href="https://mail.google.com/mail/?view=cm&fs=1" target="_blank" rel="noopener noreferrer" onclick="return handleGmailAnchorClick(event)" class="inline-flex items-center text-xs font-semibold px-3.5 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white transition">
+                Buka di Gmail
+              </a>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#6f6b63] mb-1">Subject Email</label>
+              <input id="out-email-subject" type="text" placeholder="Lamaran [Posisi] - Reizal Ubaidillah" class="w-full text-sm font-medium rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-700" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#6f6b63] mb-1">Isi Email</label>
+              <textarea id="out-email-body" rows="6" placeholder="Klik 'Generate Pesan WA, Email & Surat Lamaran' untuk menyusun email lamaran..." class="w-full text-sm rounded-2xl border border-[#dcd6c8] bg-[#fcfbf8] p-3 leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-700"></textarea>
+            </div>
+          </div>
+
+          <p id="email-pdf-hint" class="hidden text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            Catatan: Tombol Buka di Gmail mengisi alamat, subjek, dan isi surat secara otomatis. Lampirkan file PDF CV & Surat Lamaran sebelum mengirim.
+          </p>
+        </div>
+
+        <!-- Output Card 3: Formal Cover Letter (A4 & Print PDF) -->
+        <div id="surat-card-wrapper" class="bg-white rounded-3xl border border-[#e5e0d5] p-5 shadow-sm space-y-4">
+          <div id="surat-card-header" class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-editorial text-lg font-semibold text-[#141413]">Surat Lamaran Kerja (Format Resmi 1 Lembar A4)</h3>
+              <p class="text-xs text-[#6f6b63]">Otomatis menyesuaikan perusahaan & posisi, simpan PDF dengan nama <strong class="text-[#141413]">Posisi - Nama Lengkap.pdf</strong>.</p>
+            </div>
+            <button type="button" onclick="printSuratLamaran()" class="px-4 py-2 rounded-xl bg-[#141413] hover:bg-[#2a2927] text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+              Print / Simpan PDF
+            </button>
+          </div>
+
+          <!-- Inline Letter Editor Accordion/Grid -->
+          <details id="surat-editor-details" class="rounded-2xl border border-[#e5e0d5] bg-[#fcfbf8] p-3.5" open>
+            <summary class="text-xs font-bold text-[#141413] cursor-pointer select-none">
+              Edit Isi Surat Lamaran (Klik untuk buka/tutup editor teks surat)
+            </summary>
+            <div class="mt-3 space-y-3 pt-3 border-t border-[#e5e0d5]">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#6f6b63] mb-1">Tempat & Tanggal</label>
+                  <input id="sl-date" type="text" class="w-full text-xs rounded-xl border border-[#dcd6c8] bg-white px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#6f6b63] mb-1">Perihal</label>
+                  <input id="sl-perihal" type="text" value="Lamaran Pekerjaan" class="w-full text-xs rounded-xl border border-[#dcd6c8] bg-white px-2.5 py-1.5" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#6f6b63] mb-1">Lampiran</label>
+                  <input id="sl-lampiran" type="text" value="1 (Satu) Berkas" class="w-full text-xs rounded-xl border border-[#dcd6c8] bg-white px-2.5 py-1.5" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#6f6b63] mb-1">Tujuan Surat (Yth.)</label>
+                  <textarea id="sl-recipient" rows="3" class="w-full text-xs rounded-xl border border-[#dcd6c8] bg-white p-2">Yth. Bapak/Ibu HRD / Pimpinan
+[Nama Perusahaan]
+di Tempat</textarea>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#6f6b63] mb-1">Daftar Lampiran (1 per baris)</label>
+                  <textarea id="sl-attachments" rows="3" class="w-full text-xs rounded-xl border border-[#dcd6c8] bg-white p-2">Curriculum Vitae (CV) Terbaru
+Portofolio Digital
+Ijazah & Transkrip Nilai Terakhir
+KTP & Dokumen Pendukung Lainnya</textarea>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-[#6f6b63] mb-1">Paragraf Pembuka</label>
+                <textarea id="sl-opening" rows="2" class="w-full text-xs rounded-xl border border-[#dcd6c8] bg-white p-2">Dengan hormat,
+Berdasarkan informasi lowongan pekerjaan yang Bapak/Ibu publikasikan, perkenankan saya mengajukan permohonan lamaran kerja untuk menempati posisi yang dibutuhkan. Adapun data singkat mengenai diri saya adalah sebagai berikut:</textarea>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-[#6f6b63] mb-1">Paragraf Kualifikasi & Pengalaman</label>
+                <textarea id="sl-body" rows="3" class="w-full text-xs rounded-xl border border-[#dcd6c8] bg-white p-2">Saya memiliki pengalaman di bidang administrasi operasional, pengelolaan data terstruktur, serta terbiasa bekerja dengan tingkat ketelitian dan tanggung jawab tinggi.</textarea>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-[#6f6b63] mb-1">Paragraf Penutup</label>
+                <textarea id="sl-closing" rows="2" class="w-full text-xs rounded-xl border border-[#dcd6c8] bg-white p-2">Demikian surat lamaran pekerjaan ini saya buat dengan sebenar-benarnya. Besar harapan saya untuk dapat diberikan kesempatan mengikuti tahap wawancara. Atas perhatian dan pertimbangan Bapak/Ibu, saya ucapkan terima kasih.</textarea>
+              </div>
+            </div>
+          </details>
+
+          <!-- Live A4 Printable Sheet -->
+          <div id="surat-sheet-outer" class="overflow-x-auto rounded-2xl bg-[#f3f0e8] p-3 sm:p-5 border border-[#e5e0d5]">
+            <div id="print-surat-area" class="a4-sheet">
+              <div style="text-align: right; margin-bottom: 10pt;">
+                <span id="prev-sl-date">Kab. Bandung, 2 Desember 2026</span>
+              </div>
+
+              <table style="border-collapse: collapse; margin-bottom: 10pt; font-size: inherit;">
+                <tr>
+                  <td style="width: 78px; vertical-align: top;">Perihal</td>
+                  <td style="width: 14px; vertical-align: top;">:</td>
+                  <td style="font-weight: bold;"><span id="prev-sl-perihal">Lamaran Pekerjaan</span></td>
+                </tr>
+                <tr>
+                  <td style="vertical-align: top;">Lampiran</td>
+                  <td style="vertical-align: top;">:</td>
+                  <td><span id="prev-sl-lampiran">1 (Satu) Berkas</span></td>
+                </tr>
+              </table>
+
+              <div id="prev-sl-recipient" style="margin-bottom: 10pt; line-height: 1.38;">
+                Yth. Bapak/Ibu HRD / Pimpinan<br />
+                [Nama Perusahaan]<br />
+                di Tempat
+              </div>
+
+              <p id="prev-sl-opening" style="margin: 0 0 8pt 0; text-align: justify; white-space: pre-line;"></p>
+
+              <table style="border-collapse: collapse; margin: 0 0 8pt 16pt; width: calc(100% - 16pt); font-size: inherit;">
+                <tr>
+                  <td style="width: 175px; padding: 1.5pt 0; vertical-align: top;">Nama</td>
+                  <td style="width: 14px; padding: 1.5pt 0; vertical-align: top;">:</td>
+                  <td style="padding: 1.5pt 0; font-weight: bold;"><span id="prev-sl-bio-name">Reizal Ubaidillah</span></td>
+                </tr>
+                <tr>
+                  <td style="padding: 1.5pt 0; vertical-align: top;">Tempat, Tanggal Lahir</td>
+                  <td style="padding: 1.5pt 0; vertical-align: top;">:</td>
+                  <td style="padding: 1.5pt 0;"><span id="prev-sl-bio-ttl">Bandung, 17 Mei 1995</span></td>
+                </tr>
+                <tr>
+                  <td style="padding: 1.5pt 0; vertical-align: top;">Pendidikan Terakhir</td>
+                  <td style="padding: 1.5pt 0; vertical-align: top;">:</td>
+                  <td style="padding: 1.5pt 0;"><span id="prev-sl-bio-edu">S1 Teknik Informatika</span></td>
+                </tr>
+                <tr>
+                  <td style="padding: 1.5pt 0; vertical-align: top;">Alamat</td>
+                  <td style="padding: 1.5pt 0; vertical-align: top;">:</td>
+                  <td style="padding: 1.5pt 0;"><span id="prev-sl-bio-addr">Kab. Bandung, Jawa Barat</span></td>
+                </tr>
+                <tr>
+                  <td style="padding: 1.5pt 0; vertical-align: top;">No. Telepon / WhatsApp</td>
+                  <td style="padding: 1.5pt 0; vertical-align: top;">:</td>
+                  <td style="padding: 1.5pt 0;"><span id="prev-sl-bio-wa">085156513610</span></td>
+                </tr>
+                <tr>
+                  <td style="padding: 1.5pt 0; vertical-align: top;">Email</td>
+                  <td style="padding: 1.5pt 0; vertical-align: top;">:</td>
+                  <td style="padding: 1.5pt 0;"><span id="prev-sl-bio-email">reizal.ubaidillah@gmail.com</span></td>
+                </tr>
+                <tr id="prev-sl-salary-row" style="display: none;">
+                  <td style="padding: 1.5pt 0; vertical-align: top;">Estimasi Gaji</td>
+                  <td style="padding: 1.5pt 0; vertical-align: top;">:</td>
+                  <td style="padding: 1.5pt 0;"><span id="prev-sl-bio-salary"></span></td>
+                </tr>
+              </table>
+
+              <p id="prev-sl-body" style="margin: 0 0 8pt 0; text-align: justify; white-space: pre-line;"></p>
+
+              <p style="margin: 0 0 3pt 0;">Sebagai bahan pertimbangan Bapak/Ibu, bersama ini saya lampirkan:</p>
+              <ol id="prev-sl-attachments" style="margin: 0 0 8pt 20pt; padding: 0;">
+                <li>Curriculum Vitae (CV) Terbaru</li>
+              </ol>
+
+              <p id="prev-sl-closing" style="margin: 0 0 12pt 0; text-align: justify; white-space: pre-line;"></p>
+
+              <div style="display: flex; justify-content: flex-end; margin-top: 6pt;">
+                <div style="width: 215px; text-align: center;">
+                  <p style="margin: 0;">Hormat saya,</p>
+                  <div id="prev-sl-ttd-box" style="height: 54px; display: flex; align-items: center; justify-content: center; margin: 2pt 0;">
+                    <img id="prev-sl-ttd-img" src="" alt="Tanda Tangan" style="max-height: 52px; max-width: 180px; display: none; object-fit: contain; mix-blend-mode: multiply;" />
+                  </div>
+                  <p style="font-weight: bold; text-decoration: underline; margin: 0;">
+                    <span id="prev-sl-sign-name">Reizal Ubaidillah</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TRACKER ==================== -->
+    <section id="tab-tracker" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl border border-[#e5e0d5] p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-editorial text-xl font-semibold text-[#141413]">Riwayat & Status Lamaran</h2>
+            <p class="text-xs text-[#6f6b63]">Kelola progres lamaran WA, Email, serta cetak ulang Surat Lamaran PDF per perusahaan.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportBackupJson()" class="text-xs font-semibold px-3.5 py-2 rounded-xl border border-[#dcd6c8] hover:bg-[#f8f6f1] text-[#141413] cursor-pointer">
+              Export JSON
+            </button>
+            <label class="text-xs font-semibold px-3.5 py-2 rounded-xl border border-[#dcd6c8] hover:bg-[#f8f6f1] text-[#141413] cursor-pointer">
+              Import JSON
+              <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="tracker-search" oninput="renderTracker()" type="text" placeholder="Cari posisi atau nama perusahaan..." class="sm:col-span-2 text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#141413]" />
+          <select id="tracker-filter" onchange="renderTracker()" class="text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#141413]">
+            <option value="ALL">Semua Status</option>
+            <option value="Draft">Draft</option>
+            <option value="Terkirim">Terkirim</option>
+            <option value="Follow-Up">Follow-Up</option>
+            <option value="Proses">Proses / Interview</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </div>
+
+        <div id="tracker-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PROFIL, CV & TTD ==================== -->
+    <section id="tab-profile" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Applicant Biodata (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-[#e5e0d5] p-5 sm:p-6 shadow-sm space-y-4">
+        <div>
+          <h2 class="font-editorial text-xl font-semibold text-[#141413]">Biodata & Profil Pelamar</h2>
+          <p class="text-xs text-[#6f6b63] mt-0.5">Data ini otomatis mengisi pesan WA, Email, dan tabel biodata di Surat Lamaran A4.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Nama Lengkap *</label>
+            <input id="prof-name" type="text" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Tempat, Tanggal Lahir</label>
+            <input id="prof-ttl" type="text" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Pendidikan Terakhir</label>
+            <input id="prof-education" type="text" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Kota / Kabupaten Domisili</label>
+            <input id="prof-city" type="text" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Alamat Lengkap (untuk Surat Lamaran)</label>
+          <input id="prof-address" type="text" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Nomor WhatsApp Anda</label>
+            <input id="prof-wa" type="text" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Email Anda</label>
+            <input id="prof-email" type="email" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Ringkasan Pengalaman & Keunggulan Utama</label>
+          <textarea id="prof-summary" rows="3" class="w-full text-sm rounded-2xl border border-[#dcd6c8] bg-[#fcfbf8] p-3"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Keahlian Kunci (pisahkan dengan koma)</label>
+          <input id="prof-skills" type="text" class="w-full text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2" />
+        </div>
+
+        <button type="button" onclick="saveProfile()" class="px-6 py-2.5 rounded-2xl bg-[#141413] hover:bg-[#2a2927] text-white text-sm font-semibold transition cursor-pointer">
+          Simpan Profil, CV & TTD
+        </button>
+      </div>
+
+      <!-- Right: CV Links, PDF Upload & Digital Signature (5 cols) -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="bg-white rounded-3xl border border-[#e5e0d5] p-5 sm:p-6 shadow-sm space-y-4">
+          <h2 class="font-editorial text-xl font-semibold text-[#141413]">Dokumen CV & Tanda Tangan</h2>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Link CV / Portofolio Utama</label>
+            <div class="flex gap-2">
+              <input id="prof-cv-link" type="url" placeholder="https://reystudio.my.id" class="flex-1 text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2" />
+              <button type="button" onclick="testCvLink('prof-cv-link')" class="px-3 py-2 rounded-xl border border-[#dcd6c8] hover:bg-[#f8f6f1] text-xs font-semibold cursor-pointer">
+                Cek
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-[#3c3a35] mb-1">Link CV Cadangan / Google Drive</label>
+            <div class="flex gap-2">
+              <input id="prof-cv-link2" type="url" placeholder="https://drive.google.com/..." class="flex-1 text-sm rounded-xl border border-[#dcd6c8] bg-[#fcfbf8] px-3 py-2" />
+              <button type="button" onclick="testCvLink('prof-cv-link2')" class="px-3 py-2 rounded-xl border border-[#dcd6c8] hover:bg-[#f8f6f1] text-xs font-semibold cursor-pointer">
+                Cek
+              </button>
+            </div>
+          </div>
+
+          <!-- PDF CV Upload -->
+          <div class="pt-1">
+            <label class="block text-xs font-semibold text-[#3c3a35] mb-1.5">Upload File CV (PDF, maks. 3MB)</label>
+            <label class="flex flex-col items-center justify-center border-2 border-dashed border-[#dcd6c8] hover:border-[#141413] rounded-2xl p-4 cursor-pointer bg-[#fcfbf8] transition text-center">
+              <span class="text-xs font-semibold text-[#141413]">Klik untuk pilih file PDF CV</span>
+              <span class="text-[11px] text-[#6f6b63] mt-0.5">Tersimpan lokal di browser untuk unduh cepat</span>
+              <input type="file" accept="application/pdf" onchange="handlePdfUpload(event)" class="hidden" />
+            </label>
+          </div>
+
+          <div id="pdf-info-box" class="hidden rounded-2xl border border-[#e5e0d5] bg-[#f8f6f1] p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p id="pdf-file-name" class="text-xs font-bold text-[#141413] truncate">CV.pdf</p>
+                <p id="pdf-file-meta" class="text-[11px] text-[#6f6b63]">0 KB</p>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" onclick="downloadStoredPdf()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white border border-[#dcd6c8] hover:bg-[#ebe6da] cursor-pointer">
+                  Unduh
+                </button>
+                <button type="button" onclick="removeStoredPdf()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 cursor-pointer">
+                  Hapus
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-[#6f6b63] mb-1">Ringkasan Teks Terbaca dari PDF:</label>
+              <textarea id="prof-pdf-text" rows="2" class="w-full text-xs rounded-xl border border-[#dcd6c8] p-2 bg-white"></textarea>
+            </div>
+          </div>
+
+          <!-- Digital Signature Settings -->
+          <div class="pt-3 border-t border-[#e5e0d5] space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-semibold text-[#3c3a35]">Tanda Tangan Digital Surat Lamaran</span>
+              <div class="flex items-center gap-2.5">
+                <button type="button" id="btn-reset-sig" onclick="resetDefaultSignature()" class="text-[11px] font-semibold text-[#1f4d3a] hover:underline cursor-pointer">
+                  Reset TTD Bawaan
+                </button>
+                <button type="button" id="btn-remove-sig" onclick="removeSignature()" class="hidden text-[11px] font-semibold text-rose-700 hover:underline cursor-pointer">
+                  Kosongkan
+                </button>
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-[#1f4d3a]/50 bg-[#f4f8f6] hover:border-[#1f4d3a] px-3.5 py-3 cursor-pointer transition">
+              <div>
+                <span class="block text-xs text-[#141413] font-bold">Upload File Asli `ttd.jpg` Anda</span>
+                <span class="block text-[11px] text-[#6f6b63]">Otomatis hapus background putih & tersimpan permanen di browser</span>
+              </div>
+              <span class="text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-[#1f4d3a] text-white shrink-0">Pilih ttd.jpg</span>
+              <input type="file" accept="image/png,image/jpeg,image/webp" onchange="handleSignatureUpload(event)" class="hidden" />
+            </label>
+
+            <div id="sig-preview-box" class="hidden rounded-2xl border border-[#e5e0d5] bg-white p-3 flex flex-col items-center justify-center gap-1">
+              <img id="sig-preview-img" src="" alt="Preview TTD" class="max-h-20 object-contain" style="mix-blend-mode: multiply;" />
+              <span id="sig-source-label" class="text-[10px] text-[#6f6b63]">TTD Aktif</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const STORAGE_KEYS = {
+      PROFILE: 'reystudio_autoapply_profile_v2',
+      APPS: 'reystudio_autoapply_apps_v2'
+    };
+
+    function buildEmbeddedDefaultSignatureDataUrl() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 520;
+        canvas.height = 240;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#1e1b1c';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // 1. Left D/R curved bowl with top hook and lower wide tail (matches ttd.jpg left side)
+        ctx.lineWidth = 4.6;
+        ctx.beginPath();
+        ctx.moveTo(212, 52);
+        ctx.bezierCurveTo(186, 80, 152, 118, 162, 134);
+        ctx.bezierCurveTo(170, 146, 198, 138, 206, 156);
+        ctx.bezierCurveTo(218, 184, 192, 198, 138, 194);
+        ctx.bezierCurveTo(84, 190, 32, 168, 34, 142);
+        ctx.bezierCurveTo(36, 128, 52, 120, 68, 116);
+        ctx.stroke();
+
+        // Small teardrop dot inside lower-left loop
+        ctx.lineWidth = 4.0;
+        ctx.beginPath();
+        ctx.moveTo(164, 156);
+        ctx.bezierCurveTo(174, 148, 188, 150, 182, 158);
+        ctx.bezierCurveTo(176, 163, 164, 160, 164, 156);
+        ctx.stroke();
+
+        // 2. Tall central arch descending past baseline + inner loop (matches ttd.jpg center)
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(234, 214);
+        ctx.bezierCurveTo(232, 148, 232, 48, 274, 46);
+        ctx.bezierCurveTo(306, 44, 314, 102, 304, 156);
+        ctx.bezierCurveTo(296, 196, 266, 202, 254, 174);
+        ctx.bezierCurveTo(242, 146, 274, 112, 304, 118);
+        ctx.bezierCurveTo(328, 124, 330, 166, 300, 172);
+        ctx.bezierCurveTo(270, 178, 256, 144, 276, 122);
+        ctx.stroke();
+
+        // Inner vertical hook & horizontal crossbar
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.moveTo(276, 76);
+        ctx.bezierCurveTo(256, 68, 248, 84, 252, 132);
+        ctx.bezierCurveTo(255, 168, 268, 196, 282, 218);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(226, 142);
+        ctx.bezierCurveTo(252, 130, 282, 122, 312, 120);
+        ctx.stroke();
+
+        // 3. Cursive 'm'/'u' humps leading into tall right ascender loop (matches ttd.jpg right)
+        ctx.lineWidth = 4.4;
+        ctx.beginPath();
+        ctx.moveTo(314, 152);
+        ctx.bezierCurveTo(328, 126, 342, 122, 346, 144);
+        ctx.bezierCurveTo(350, 162, 366, 126, 382, 126);
+        ctx.bezierCurveTo(398, 126, 394, 164, 418, 164);
+        ctx.bezierCurveTo(444, 164, 456, 104, 428, 42);
+        ctx.bezierCurveTo(414, 14, 390, 20, 394, 64);
+        ctx.bezierCurveTo(398, 114, 408, 176, 414, 218);
+        ctx.stroke();
+
+        // 4. Floating upper accent mark & bottom-right terminal comma stroke
+        ctx.lineWidth = 4.0;
+        ctx.beginPath();
+        ctx.moveTo(334, 106);
+        ctx.bezierCurveTo(352, 100, 372, 92, 384, 98);
+        ctx.bezierCurveTo(388, 103, 372, 108, 368, 98);
+        ctx.stroke();
+
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(454, 174);
+        ctx.bezierCurveTo(446, 188, 456, 202, 474, 204);
+        ctx.stroke();
+
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    const DEFAULT_SIGNATURE_DATA_URL = buildEmbeddedDefaultSignatureDataUrl();
+
+    const DEFAULT_PROFILE = {
+      name: 'Reizal Ubaidillah',
+      ttl: 'Bandung, 17 Mei 1995',
+      education: 'S1 Teknik Informatika',
+      city: 'Kab. Bandung',
+      address: 'Kp. Cileutik RT 02 RW 06, Desa Banjaran Wetan, Kec. Banjaran, Kab. Bandung, Jawa Barat',
+      wa: '085156513610',
+      email: 'reizal.ubaidillah@gmail.com',
+      summary: 'Berpengalaman lebih dari 4 tahun di bidang administrasi operasional, pengolahan data terstruktur, serta dukungan sistem digital dan web workflow dengan tingkat ketelitian tinggi.',
+      skills: 'Microsoft Excel, Google Sheets, Input & Verifikasi Data, Administrasi Dokumen, Web & AI Workflow',
+      cvLink: 'https://reystudio.my.id',
+      cvLink2: '',
+      pdfName: '',
+      pdfSize: '',
+      pdfDataUrl: '',
+      pdfExtractedText: '',
+      signatureDataUrl: DEFAULT_SIGNATURE_DATA_URL
+    };
+
+    let profileData = { ...DEFAULT_PROFILE };
+    let applications = [];
+    let currentEditId = null;
+
+    function showToast(msg) {
+      try {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      } catch (e) {
+        console.warn(msg);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function normalizeWaNumber(raw) {
+      if (!raw) return '';
+      let digits = String(raw).replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      else if (digits.startsWith('8')) digits = '62' + digits;
+      return digits;
+    }
+
+    function formatIndonesianDate(dateObj = new Date()) {
+      const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      return `${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    }
+
+    function switchTab(tab) {
+      try {
+        ['studio', 'tracker', 'profile'].forEach(t => {
+          const panel = document.getElementById('tab-' + t);
+          const nav = document.getElementById('nav-' + t);
+          if (panel) panel.classList.toggle('hidden', t !== tab);
+          if (nav) {
+            nav.classList.toggle('tab-active', t === tab);
+            nav.classList.toggle('tab-inactive', t !== tab);
+          }
+        });
+        if (tab === 'tracker') renderTracker();
+        if (tab === 'studio') syncSuratPreview();
+      } catch (e) {
+        console.error('switchTab error:', e);
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const rawProf = localStorage.getItem(STORAGE_KEYS.PROFILE);
+        if (rawProf) {
+          const parsedProf = JSON.parse(rawProf);
+          profileData = { ...DEFAULT_PROFILE, ...parsedProf };
+          if (!profileData.signatureDataUrl && parsedProf.signatureDataUrl !== '') {
+            profileData.signatureDataUrl = DEFAULT_SIGNATURE_DATA_URL;
+          }
+        }
+      } catch (e) {
+        profileData = { ...DEFAULT_PROFILE };
+      }
+
+      try {
+        const rawApps = localStorage.getItem(STORAGE_KEYS.APPS);
+        if (rawApps) {
+          const parsedApps = JSON.parse(rawApps);
+          if (Array.isArray(parsedApps)) applications = parsedApps;
+        }
+      } catch (e) {
+        applications = [];
+      }
+
+      const countEl = document.getElementById('tracker-count');
+      if (countEl) countEl.textContent = applications.length;
+    }
+
+    function applySignatureToDom(sigUrl) {
+      const prevImg = document.getElementById('prev-sl-ttd-img');
+      const boxImg = document.getElementById('sig-preview-img');
+      const boxWrap = document.getElementById('sig-preview-box');
+      const btnRemove = document.getElementById('btn-remove-sig');
+      const srcLabel = document.getElementById('sig-source-label');
+
+      if (sigUrl) {
+        if (prevImg) {
+          prevImg.src = sigUrl;
+          prevImg.style.display = 'block';
+        }
+        if (boxImg) boxImg.src = sigUrl;
+        if (boxWrap) boxWrap.classList.remove('hidden');
+        if (btnRemove) btnRemove.classList.remove('hidden');
+        if (srcLabel) {
+          srcLabel.textContent = sigUrl === DEFAULT_SIGNATURE_DATA_URL
+            ? 'Menggunakan TTD Bawaan (Upload ttd.jpg asli untuk hasil 100% identik)'
+            : 'Menggunakan File TTD Asli Anda (Tersimpan Lokal)';
+        }
+      } else {
+        if (prevImg) {
+          prevImg.src = '';
+          prevImg.style.display = 'none';
+        }
+        if (boxImg) boxImg.src = '';
+        if (boxWrap) boxWrap.classList.add('hidden');
+        if (btnRemove) btnRemove.classList.add('hidden');
+      }
+    }
+
+    function populateProfileForm() {
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val || '';
+      };
+      setVal('prof-name', profileData.name);
+      setVal('prof-ttl', profileData.ttl);
+      setVal('prof-education', profileData.education);
+      setVal('prof-city', profileData.city);
+      setVal('prof-address', profileData.address);
+      setVal('prof-wa', profileData.wa);
+      setVal('prof-email', profileData.email);
+      setVal('prof-summary', profileData.summary);
+      setVal('prof-skills', profileData.skills);
+      setVal('prof-cv-link', profileData.cvLink);
+      setVal('prof-cv-link2', profileData.cvLink2);
+      setVal('prof-pdf-text', profileData.pdfExtractedText);
+
+      const pdfBox = document.getElementById('pdf-info-box');
+      if (pdfBox) {
+        if (profileData.pdfName && profileData.pdfDataUrl) {
+          pdfBox.classList.remove('hidden');
+          const nameEl = document.getElementById('pdf-file-name');
+          const metaEl = document.getElementById('pdf-file-meta');
+          if (nameEl) nameEl.textContent = profileData.pdfName;
+          if (metaEl) metaEl.textContent = profileData.pdfSize || 'PDF Tersimpan';
+        } else {
+          pdfBox.classList.add('hidden');
+        }
+      }
+
+      applySignatureToDom(profileData.signatureDataUrl);
+    }
+
+    function saveProfile() {
+      const getVal = id => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+      };
+      profileData.name = getVal('prof-name') || DEFAULT_PROFILE.name;
+      profileData.ttl = getVal('prof-ttl');
+      profileData.education = getVal('prof-education');
+      profileData.city = getVal('prof-city');
+      profileData.address = getVal('prof-address');
+      profileData.wa = getVal('prof-wa');
+      profileData.email = getVal('prof-email');
+      profileData.summary = getVal('prof-summary');
+      profileData.skills = getVal('prof-skills');
+      profileData.cvLink = getVal('prof-cv-link');
+      profileData.cvLink2 = getVal('prof-cv-link2');
+      profileData.pdfExtractedText = getVal('prof-pdf-text');
+
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profileData));
+        updateCvStatusBadge();
+        syncSuratPreview();
+        showToast('Profil, CV & Tanda Tangan berhasil disimpan!');
+      } catch (e) {
+        showToast('Gagal menyimpan (ukuran file terlalu besar untuk browser).');
+      }
+    }
+
+    function handleSignatureUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          try {
+            const maxW = 520;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const brightness = (d[i] + d[i + 1] + d[i + 2]) / 3;
+              if (brightness > 215) {
+                d[i + 3] = 0;
+              } else {
+                d[i] = Math.max(0, d[i] - 25);
+                d[i + 1] = Math.max(0, d[i + 1] - 25);
+                d[i + 2] = Math.max(0, d[i + 2] - 25);
+              }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            profileData.signatureDataUrl = canvas.toDataURL('image/png');
+          } catch (err) {
+            profileData.signatureDataUrl = e.target.result;
+          }
+          applySignatureToDom(profileData.signatureDataUrl);
+          saveProfile();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetDefaultSignature() {
+      profileData.signatureDataUrl = DEFAULT_SIGNATURE_DATA_URL;
+      applySignatureToDom(profileData.signatureDataUrl);
+      saveProfile();
+      showToast('Tanda tangan dikembalikan ke TTD bawaan.');
+    }
+
+    function removeSignature() {
+      profileData.signatureDataUrl = '';
+      applySignatureToDom('');
+      try {
+        localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profileData));
+      } catch (e) {}
+      showToast('Tanda tangan dikosongkan.');
+    }
+
+    function testCvLink(inputId) {
+      const el = document.getElementById(inputId);
+      const url = el ? el.value.trim() : '';
+      if (!url) return showToast('Masukkan URL CV terlebih dahulu.');
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    async function handlePdfUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.type !== 'application/pdf') return showToast('Harap pilih file berformat PDF.');
+      if (file.size > 3 * 1024 * 1024) return showToast('Ukuran PDF maksimal 3MB agar stabil.');
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        profileData.pdfName = file.name;
+        profileData.pdfSize = Math.round(file.size / 1024) + ' KB';
+        profileData.pdfDataUrl = e.target.result;
+
+        try {
+          if (window.pdfjsLib) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            let fullText = '';
+            const maxPages = Math.min(pdf.numPages, 2);
+            for (let i = 1; i <= maxPages; i++) {
+              const page = await pdf.getPage(i);
+              const content = await page.getTextContent();
+              fullText += content.items.map(item => item.str).join(' ') + ' ';
+            }
+            profileData.pdfExtractedText = fullText.replace(/\s+/g, ' ').trim().slice(0, 800);
+          }
+        } catch (err) {
+          console.warn('PDF text parse fallback:', err);
+        }
+
+        populateProfileForm();
+        saveProfile();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeStoredPdf() {
+      profileData.pdfName = '';
+      profileData.pdfSize = '';
+      profileData.pdfDataUrl = '';
+      profileData.pdfExtractedText = '';
+      populateProfileForm();
+      saveProfile();
+      showToast('File PDF CV dihapus.');
+    }
+
+    function downloadStoredPdf() {
+      if (!profileData.pdfDataUrl) {
+        return showToast('Belum ada file PDF CV yang diunggah di tab Profil.');
+      }
+      const a = document.createElement('a');
+      a.href = profileData.pdfDataUrl;
+      a.download = profileData.pdfName || 'CV_Reizal_Ubaidillah.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function getSelectedCvMode() {
+      const el = document.querySelector('input[name="cvMode"]:checked');
+      return el ? el.value : 'link';
+    }
+
+    function updateCvStatusBadge() {
+      const mode = getSelectedCvMode();
+      const badge = document.getElementById('cv-status-badge');
+      const hasLink = Boolean(profileData.cvLink);
+      const hasPdf = Boolean(profileData.pdfDataUrl);
+
+      document.querySelectorAll('.pdf-dl-btn').forEach(btn => {
+        btn.classList.toggle('hidden', !hasPdf);
+      });
+
+      const showPdfHint = mode === 'pdf' || mode === 'both';
+      const waHint = document.getElementById('wa-pdf-hint');
+      const emailHint = document.getElementById('email-pdf-hint');
+      if (waHint) waHint.classList.toggle('hidden', !showPdfHint);
+      if (emailHint) emailHint.classList.toggle('hidden', !showPdfHint);
+
+      if (!badge) return;
+      if (mode === 'link') {
+        badge.textContent = hasLink ? 'Link CV Siap' : 'Link CV Belum Diisi';
+      } else if (mode === 'pdf') {
+        badge.textContent = hasPdf ? 'PDF: ' + profileData.pdfName : 'PDF Belum Diupload';
+      } else {
+        badge.textContent = hasLink && hasPdf ? 'Link + PDF Siap' : 'Lengkapi Link/PDF';
+      }
+    }
+
+    function parseRawJobText() {
+      const rawEl = document.getElementById('raw-job-text');
+      const raw = rawEl ? rawEl.value.trim() : '';
+      if (!raw) return showToast('Tempel teks lowongan terlebih dahulu.');
+
+      const emailMatch = raw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      if (emailMatch) document.getElementById('job-email').value = emailMatch[0];
+
+      const waMatch = raw.match(/(?:\+62|62|0)8[1-9][0-9\-\s]{7,13}/);
+      if (waMatch) document.getElementById('job-wa').value = waMatch[0].replace(/[\s\-]/g, '');
+
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      const posLine = lines.find(l => /posisi|lowongan|dibutuhkan|hiring|open recruitment/i.test(l)) || lines[0] || '';
+      const compLine = lines.find(l => /pt\.|cv\.|perusahaan|klinik|toko|studio|yayasan|instansi/i.test(l)) || '';
+
+      if (posLine && !document.getElementById('job-role').value) {
+        document.getElementById('job-role').value = posLine.replace(/^(posisi|lowongan|dibutuhkan)\s*[:\-]?\s*/i, '').slice(0, 60);
+      }
+      if (compLine && !document.getElementById('job-company').value) {
+        document.getElementById('job-company').value = compLine.replace(/^(perusahaan|instansi)\s*[:\-]?\s*/i, '').slice(0, 60);
+      }
+
+      document.getElementById('job-req').value = lines.slice(0, 6).join('; ').slice(0, 260);
+      setEditingMode(null);
+      syncActionLinks();
+      showToast('Data lowongan berhasil diekstrak sebagai entri baru!');
+    }
+
+    function setEditingMode(editId) {
+      currentEditId = editId || null;
+      const badge = document.getElementById('editing-mode-badge');
+      if (badge) {
+        badge.classList.toggle('hidden', !currentEditId);
+      }
+    }
+
+    function startNewApplication() {
+      resetJobForm();
+      showToast('Siap membuat lamaran baru (riwayat lama tetap aman).');
+    }
+
+    function syncActionLinks() {
+      const waRaw = (document.getElementById('job-wa')?.value || '').trim();
+      const waNum = normalizeWaNumber(waRaw);
+      const waText = (document.getElementById('out-wa')?.value || '').trim();
+      const waBtn = document.getElementById('btn-open-wa');
+      const waDisp = document.getElementById('wa-target-display');
+
+      if (waDisp) waDisp.textContent = waNum ? `→ +${waNum}` : '(No. WA belum diisi)';
+      if (waBtn) {
+        waBtn.href = waNum
+          ? `https://wa.me/${waNum}?text=${encodeURIComponent(waText)}`
+          : '#';
+      }
+
+      const emailTo = (document.getElementById('job-email')?.value || '').trim();
+      const subj = (document.getElementById('out-email-subject')?.value || '').trim();
+      const body = (document.getElementById('out-email-body')?.value || '').trim();
+      const emailDisp = document.getElementById('email-target-display');
+      const gmailBtn = document.getElementById('btn-open-gmail');
+
+      if (emailDisp) emailDisp.textContent = emailTo ? `→ ${emailTo}` : '(Email belum diisi)';
+
+      const gmailHref = emailTo
+        ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emailTo)}&su=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`
+        : 'https://mail.google.com/mail/?view=cm&fs=1';
+
+      if (gmailBtn) gmailBtn.href = gmailHref;
+    }
+
+    function handleWaAnchorClick(event) {
+      const waNum = normalizeWaNumber(document.getElementById('job-wa')?.value || '');
+      if (!waNum) {
+        event.preventDefault();
+        showToast('Isi Nomor WA HRD terlebih dahulu.');
+        return false;
+      }
+      syncActionLinks();
+      return true;
+    }
+
+    function handleGmailAnchorClick(event) {
+      const emailTo = (document.getElementById('job-email')?.value || '').trim();
+      if (!emailTo) {
+        event.preventDefault();
+        showToast('Isi Email HRD terlebih dahulu.');
+        return false;
+      }
+      syncActionLinks();
+      copyFullEmail(true);
+      showToast('Membuka Gmail Web... Subject & isi juga disalin ke clipboard.');
+      return true;
+    }
+
+    function copyText(elementId, successMsg) {
+      const el = document.getElementById(elementId);
+      const val = el ? el.value : '';
+      if (!val) return showToast('Belum ada teks untuk disalin.');
+      copyStringToClipboard(val, successMsg);
+    }
+
+    function copyFullEmail(silent = false) {
+      const subj = document.getElementById('out-email-subject')?.value || '';
+      const body = document.getElementById('out-email-body')?.value || '';
+      if (!subj && !body) {
+        if (!silent) showToast('Belum ada draf email untuk disalin.');
+        return;
+      }
+      copyStringToClipboard(`Subject: ${subj}\n\n${body}`, silent ? '' : 'Subject & isi email disalin!');
+    }
+
+    function copyMailtoLink() {
+      const href = document.getElementById('btn-open-email')?.href || '';
+      if (!href || href.endsWith('#')) return showToast('Isi Email HRD terlebih dahulu.');
+      copyStringToClipboard(href, 'Tautan mailto: disalin!');
+    }
+
+    function copyStringToClipboard(text, successMsg) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            if (successMsg) showToast(successMsg);
+          }).catch(() => fallbackExecCopy(text, successMsg));
+        } else {
+          fallbackExecCopy(text, successMsg);
+        }
+      } catch (e) {
+        fallbackExecCopy(text, successMsg);
+      }
+    }
+
+    function fallbackExecCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        if (successMsg) showToast(successMsg);
+      } catch (e) {
+        if (successMsg) showToast('Gagal menyalin otomatis, silakan salin manual.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function syncSuratPreview() {
+      const getVal = id => document.getElementById(id)?.value || '';
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setTxt('prev-sl-date', getVal('sl-date') || `${profileData.city || 'Bandung'}, ${formatIndonesianDate()}`);
+      setTxt('prev-sl-perihal', getVal('sl-perihal') || 'Lamaran Pekerjaan');
+      setTxt('prev-sl-lampiran', getVal('sl-lampiran') || '1 (Satu) Berkas');
+
+      const recipientEl = document.getElementById('prev-sl-recipient');
+      if (recipientEl) {
+        recipientEl.innerHTML = escapeHtml(getVal('sl-recipient')).replace(/\n/g, '<br>');
+      }
+
+      setTxt('prev-sl-opening', getVal('sl-opening'));
+      setTxt('prev-sl-bio-name', profileData.name || 'Reizal Ubaidillah');
+      setTxt('prev-sl-bio-ttl', profileData.ttl || '-');
+      setTxt('prev-sl-bio-edu', profileData.education || '-');
+      setTxt('prev-sl-bio-addr', profileData.address || '-');
+      setTxt('prev-sl-bio-wa', profileData.wa || '-');
+      setTxt('prev-sl-bio-email', profileData.email || '-');
+
+      const salaryVal = (document.getElementById('job-salary')?.value || '').trim();
+      const salaryRow = document.getElementById('prev-sl-salary-row');
+      if (salaryRow) {
+        salaryRow.style.display = salaryVal ? 'table-row' : 'none';
+        setTxt('prev-sl-bio-salary', salaryVal);
+      }
+
+      setTxt('prev-sl-body', getVal('sl-body'));
+      setTxt('prev-sl-closing', getVal('sl-closing'));
+      setTxt('prev-sl-sign-name', profileData.name || 'Reizal Ubaidillah');
+
+      const attachList = document.getElementById('prev-sl-attachments');
+      if (attachList) {
+        const lines = getVal('sl-attachments')
+          .split('\n')
+          .map(l => l.replace(/^\d+[\.\)]\s*/, '').trim())
+          .filter(Boolean);
+        attachList.innerHTML = lines.map(item => `<li>${escapeHtml(item)}</li>`).join('');
+      }
+
+      applySignatureToDom(profileData.signatureDataUrl);
+    }
+
+    function generateMessages() {
+      const role = (document.getElementById('job-role')?.value || '').trim() || '[Posisi]';
+      const company = (document.getElementById('job-company')?.value || '').trim() || '[Nama Perusahaan]';
+      const location = (document.getElementById('job-location')?.value || '').trim();
+      const salary = (document.getElementById('job-salary')?.value || '').trim();
+      const req = (document.getElementById('job-req')?.value || '').trim();
+      const preset = document.getElementById('job-preset')?.value || 'admin';
+      const cvMode = getSelectedCvMode();
+
+      const applicantName = profileData.name || 'Reizal Ubaidillah';
+      const applicantCity = profileData.city ? ` berdomisili di ${profileData.city}` : '';
+      const summary = profileData.summary || 'memiliki pengalaman kerja yang relevan, teliti, serta terbiasa bekerja secara terstruktur dan tepat waktu.';
+      const skills = profileData.skills ? `Keahlian utama saya meliputi ${profileData.skills}.` : '';
+
+      let angleOpening = '';
+      if (preset === 'admin') {
+        angleOpening = 'Saya terbiasa menangani administrasi, pengelolaan dokumen, dan input data dengan tingkat ketelitian tinggi.';
+      } else if (preset === 'tech') {
+        angleOpening = 'Saya terbiasa membangun alur kerja digital, pengolahan data terstruktur, dan otomasi berbasis web/spreadsheet untuk efisiensi operasional.';
+      } else if (preset === 'creative') {
+        angleOpening = 'Saya terbiasa memproduksi materi visual/konten terkonsep yang selaras dengan target audiens dan tenggat waktu.';
+      } else {
+        angleOpening = 'Saya siap berkontribusi secara profesional dan cepat beradaptasi dengan standar kerja tim.';
+      }
+
+      const reqNote = req ? ` Saya juga memperhatikan kebutuhan posisi ini terkait ${req.replace(/\.$/, '')}, yang selaras dengan latar belakang saya.` : '';
+      const salaryNote = salary ? `\nEkspektasi gaji saya berada di kisaran ${salary} (fleksibel mengikuti kebijakan perusahaan).` : '';
+      const locNote = location ? ` (${location})` : '';
+
+      let cvWaLine = '';
+      let cvEmailLine = '';
+      if (cvMode === 'link') {
+        const link = profileData.cvLink || '[Link CV Anda]';
+        cvWaLine = `Berikut tautan CV & portofolio saya untuk bahan pertimbangan:\n${link}`;
+        cvEmailLine = `Sebagai bahan pertimbangan, Bapak/Ibu dapat mengakses CV dan portofolio saya melalui tautan berikut:\n${link}`;
+      } else if (cvMode === 'pdf') {
+        cvWaLine = `Bersama pesan ini turut saya lampirkan file CV (PDF) & Surat Lamaran saya sebagai bahan pertimbangan.`;
+        cvEmailLine = `Bersama email ini turut saya lampirkan dokumen Surat Lamaran dan CV (PDF) sebagai bahan pertimbangan Bapak/Ibu.`;
+      } else {
+        const link = profileData.cvLink || '[Link CV Anda]';
+        cvWaLine = `Turut saya lampirkan file CV (PDF) serta tautan portofolio/CV online berikut:\n${link}`;
+        cvEmailLine = `Bersama email ini turut saya lampirkan dokumen Surat Lamaran, file CV (PDF), serta tautan portofolio/CV online saya di:\n${link}`;
+      }
+
+      const waMsg = [
+        `Selamat pagi/siang Bapak/Ibu HRD ${company},`,
+        ``,
+        `Perkenalkan, saya *${applicantName}*${applicantCity}. Melalui pesan ini saya bermaksud mengajukan lamaran untuk posisi *${role}*${locNote} di ${company}.`,
+        ``,
+        `${angleOpening} Secara ringkas, saya ${summary.charAt(0).toLowerCase() + summary.slice(1)} ${skills}${reqNote}${salaryNote}`.trim(),
+        ``,
+        cvWaLine,
+        ``,
+        `Besar harapan saya untuk dapat berdiskusi lebih lanjut pada tahap wawancara. Terima kasih atas waktu dan perhatian Bapak/Ibu.`
+      ].join('\n');
+
+      const emailSubject = `Lamaran ${role} - ${applicantName}`;
+      const contactFooter = [
+        applicantName,
+        profileData.wa ? `WA: ${profileData.wa}` : '',
+        profileData.email ? `Email: ${profileData.email}` : ''
+      ].filter(Boolean).join('\n');
+
+      const emailBody = [
+        `Yth. Bapak/Ibu HRD ${company},`,
+        ``,
+        `Perkenalkan, saya ${applicantName}${applicantCity}. Dengan surat lamaran ini, saya mengajukan diri untuk mengisi posisi ${role}${locNote} di ${company}.`,
+        ``,
+        `${angleOpening} Dalam pengalaman sebelumnya, saya ${summary.charAt(0).toLowerCase() + summary.slice(1)} ${skills}${reqNote}${salaryNote}`.trim(),
+        ``,
+        cvEmailLine,
+        ``,
+        `Saya sangat antusias untuk dapat menjelaskan kontribusi yang dapat saya berikan bagi ${company} dalam sesi wawancara. Atas waktu dan pertimbangan Bapak/Ibu, saya ucapkan terima kasih.`,
+        ``,
+        `Hormat saya,`,
+        contactFooter
+      ].join('\n');
+
+      document.getElementById('out-wa').value = waMsg;
+      document.getElementById('out-email-subject').value = emailSubject;
+      document.getElementById('out-email-body').value = emailBody;
+
+      // Populate Formal Cover Letter (A4)
+      const destCity = location ? location.split('/')[0].trim() : 'Tempat';
+      document.getElementById('sl-date').value = `${profileData.city || 'Bandung'}, ${formatIndonesianDate()}`;
+      document.getElementById('sl-perihal').value = `Lamaran Pekerjaan – ${role}`;
+      document.getElementById('sl-lampiran').value = '1 (Satu) Berkas';
+      document.getElementById('sl-recipient').value = `Yth. Bapak/Ibu HRD / Pimpinan\n${company}\ndi ${destCity}`;
+      document.getElementById('sl-opening').value = `Dengan hormat,\nBerdasarkan informasi lowongan pekerjaan yang Bapak/Ibu publikasikan, perkenankan saya mengajukan permohonan lamaran kerja untuk menempati posisi ${role} di ${company}. Adapun data singkat mengenai diri saya adalah sebagai berikut:`;
+      document.getElementById('sl-body').value = `${angleOpening} Dalam pengalaman kerja saya sebelumnya, saya ${summary.charAt(0).toLowerCase() + summary.slice(1)} ${skills}${reqNote} Saya memiliki komitmen tinggi terhadap ketelitian, tanggung jawab, serta siap memberikan kontribusi terbaik bagi kemajuan ${company}.`.trim();
+      document.getElementById('sl-closing').value = `Demikian surat lamaran pekerjaan ini saya buat dengan sebenar-benarnya. Besar harapan saya untuk dapat diberikan kesempatan mengikuti tahap wawancara agar dapat menjelaskan kompetensi saya secara langsung. Atas perhatian dan pertimbangan Bapak/Ibu, saya ucapkan terima kasih.`;
+
+      const defaultAttachments = [
+        'Curriculum Vitae (CV) Terbaru',
+        profileData.cvLink ? `Portofolio Digital (${profileData.cvLink})` : 'Portofolio Kerja',
+        'Ijazah & Transkrip Nilai Terakhir',
+        'KTP & Dokumen Pendukung Lainnya'
+      ].join('\n');
+      document.getElementById('sl-attachments').value = defaultAttachments;
+
+      // If currently editing an older saved record whose role or company changed, treat as a brand new entry
+      if (currentEditId) {
+        const existing = applications.find(a => a.id === currentEditId);
+        if (
+          existing &&
+          (existing.role.toLowerCase() !== role.toLowerCase() ||
+            existing.company.toLowerCase() !== company.toLowerCase())
+        ) {
+          setEditingMode(null);
+        }
+      }
+
+      syncActionLinks();
+      syncSuratPreview();
+      updateCvStatusBadge();
+      showToast('Pesan WA, Email & Surat Lamaran A4 berhasil dibuat!');
+    }
+
+    function printSuratLamaran() {
+      syncSuratPreview();
+      const originalTitle = document.title;
+      const role = (document.getElementById('job-role')?.value || '').trim();
+      const fullName = (profileData.name || 'Reizal Ubaidillah').trim();
+      const fileTitle = role ? `${role} - ${fullName}` : `Surat Lamaran - ${fullName}`;
+      document.title = fileTitle.replace(/[\\/:*?"<>|]/g, '-');
+
+      const restoreTitle = () => {
+        document.title = originalTitle;
+        window.removeEventListener('afterprint', restoreTitle);
+      };
+      window.addEventListener('afterprint', restoreTitle);
+
+      window.print();
+      setTimeout(restoreTitle, 1500);
+    }
+
+    function saveApplication(status, forceNew = false) {
+      const role = (document.getElementById('job-role')?.value || '').trim();
+      const company = (document.getElementById('job-company')?.value || '').trim();
+      if (!role || !company) {
+        return showToast('Isi minimal Posisi dan Nama Perusahaan sebelum menyimpan.');
+      }
+
+      const activeId = forceNew ? null : currentEditId;
+      const existingIdx = activeId ? applications.findIndex(a => a.id === activeId) : -1;
+      const isUpdatingExisting =
+        existingIdx >= 0 &&
+        applications[existingIdx].role.toLowerCase() === role.toLowerCase() &&
+        applications[existingIdx].company.toLowerCase() === company.toLowerCase();
+
+      const record = {
+        id: isUpdatingExisting ? activeId : 'app_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date: formatIndonesianDate(),
+        role,
+        company,
+        location: document.getElementById('job-location')?.value.trim() || '',
+        salary: document.getElementById('job-salary')?.value.trim() || '',
+        wa: document.getElementById('job-wa')?.value.trim() || '',
+        email: document.getElementById('job-email')?.value.trim() || '',
+        req: document.getElementById('job-req')?.value.trim() || '',
+        preset: document.getElementById('job-preset')?.value || 'admin',
+        cvMode: getSelectedCvMode(),
+        waMsg: document.getElementById('out-wa')?.value || '',
+        emailSubject: document.getElementById('out-email-subject')?.value || '',
+        emailBody: document.getElementById('out-email-body')?.value || '',
+        slDate: document.getElementById('sl-date')?.value || '',
+        slPerihal: document.getElementById('sl-perihal')?.value || '',
+        slLampiran: document.getElementById('sl-lampiran')?.value || '',
+        slRecipient: document.getElementById('sl-recipient')?.value || '',
+        slOpening: document.getElementById('sl-opening')?.value || '',
+        slBody: document.getElementById('sl-body')?.value || '',
+        slClosing: document.getElementById('sl-closing')?.value || '',
+        slAttachments: document.getElementById('sl-attachments')?.value || '',
+        status,
+        note: isUpdatingExisting ? (applications[existingIdx].note || '') : ''
+      };
+
+      if (isUpdatingExisting) {
+        applications[existingIdx] = record;
+      } else {
+        applications.unshift(record);
+      }
+
+      setEditingMode(record.id);
+      localStorage.setItem(STORAGE_KEYS.APPS, JSON.stringify(applications));
+      const countEl = document.getElementById('tracker-count');
+      if (countEl) countEl.textContent = applications.length;
+      renderTracker();
+      showToast(
+        isUpdatingExisting
+          ? `Riwayat "${role} - ${company}" diperbarui (${status}).`
+          : `Lamaran baru "${role} - ${company}" ditambahkan (${status}).`
+      );
+    }
+
+    function resetJobForm() {
+      setEditingMode(null);
+      [
+        'raw-job-text', 'job-role', 'job-company', 'job-wa', 'job-email',
+        'job-location', 'job-salary', 'job-req', 'out-wa', 'out-email-subject', 'out-email-body'
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      syncActionLinks();
+      syncSuratPreview();
+      showToast('Form lowongan dikosongkan.');
+    }
+
+    function renderTracker() {
+      const container = document.getElementById('tracker-list');
+      if (!container) return;
+      const query = (document.getElementById('tracker-search')?.value || '').toLowerCase();
+      const filter = document.getElementById('tracker-filter')?.value || 'ALL';
+
+      const filtered = applications.filter(app => {
+        const matchQuery = (app.role || '').toLowerCase().includes(query) || (app.company || '').toLowerCase().includes(query);
+        const matchStatus = filter === 'ALL' || app.status === filter;
+        return matchQuery && matchStatus;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="text-center py-10 text-xs text-[#6f6b63] border border-dashed border-[#dcd6c8] rounded-2xl">Belum ada riwayat lamaran yang sesuai filter.</div>`;
+        return;
+      }
+
+      const badgeColors = {
+        'Draft': 'bg-[#ebe6da] text-[#3c3a35]',
+        'Terkirim': 'bg-emerald-100 text-emerald-900',
+        'Follow-Up': 'bg-amber-100 text-amber-900',
+        'Proses': 'bg-blue-100 text-blue-900',
+        'Selesai': 'bg-purple-100 text-purple-900'
+      };
+
+      container.innerHTML = filtered.map(app => `
+        <div class="border border-[#e5e0d5] bg-[#fcfbf8] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold text-[#141413]">${escapeHtml(app.role)}</h3>
+              <span class="text-xs text-[#6f6b63]">di <strong class="text-[#141413]">${escapeHtml(app.company)}</strong></span>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${badgeColors[app.status] || 'bg-[#ebe6da] text-[#3c3a35]'}">${escapeHtml(app.status)}</span>
+            </div>
+            <p class="text-xs text-[#6f6b63]">${escapeHtml(app.date)} · WA: ${escapeHtml(app.wa || '-')} · Email: ${escapeHtml(app.email || '-')}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select onchange="updateAppStatus('${app.id}', this.value)" class="text-xs rounded-xl border border-[#dcd6c8] px-2.5 py-1.5 bg-white">
+              ${['Draft', 'Terkirim', 'Follow-Up', 'Proses', 'Selesai'].map(st => `<option value="${st}" ${app.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+            <button type="button" onclick="loadAppToStudio('${app.id}', true)" class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-[#dcd6c8] bg-white hover:bg-[#f5f2eb] text-[#141413] cursor-pointer">Print PDF</button>
+            <button type="button" onclick="loadAppToStudio('${app.id}', false)" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-[#141413] text-white hover:bg-[#2c2b29] cursor-pointer">Buka</button>
+            <button type="button" onclick="deleteApp('${app.id}')" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 cursor-pointer">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateAppStatus(id, newStatus) {
+      const idx = applications.findIndex(a => a.id === id);
+      if (idx >= 0) {
+        applications[idx].status = newStatus;
+        localStorage.setItem(STORAGE_KEYS.APPS, JSON.stringify(applications));
+        showToast('Status diperbarui ke ' + newStatus);
+      }
+    }
+
+    function loadAppToStudio(id, autoPrint = false) {
+      const app = applications.find(a => a.id === id);
+      if (!app) return;
+      setEditingMode(app.id);
+      const setVal = (elId, v) => {
+        const el = document.getElementById(elId);
+        if (el) el.value = v || '';
+      };
+      setVal('job-role', app.role);
+      setVal('job-company', app.company);
+      setVal('job-location', app.location);
+      setVal('job-salary', app.salary);
+      setVal('job-wa', app.wa);
+      setVal('job-email', app.email);
+      setVal('job-req', app.req);
+      setVal('job-preset', app.preset || 'admin');
+      setVal('out-wa', app.waMsg);
+      setVal('out-email-subject', app.emailSubject);
+      setVal('out-email-body', app.emailBody);
+      setVal('sl-date', app.slDate);
+      setVal('sl-perihal', app.slPerihal);
+      setVal('sl-lampiran', app.slLampiran);
+      setVal('sl-recipient', app.slRecipient);
+      setVal('sl-opening', app.slOpening);
+      setVal('sl-body', app.slBody);
+      setVal('sl-closing', app.slClosing);
+      setVal('sl-attachments', app.slAttachments);
+
+      const radio = document.querySelector(`input[name="cvMode"][value="${app.cvMode || 'link'}"]`);
+      if (radio) radio.checked = true;
+
+      syncActionLinks();
+      syncSuratPreview();
+      updateCvStatusBadge();
+      switchTab('studio');
+      if (autoPrint) {
+        setTimeout(() => printSuratLamaran(), 250);
+      } else {
+        showToast('Data lamaran & surat dimuat ke Studio.');
+      }
+    }
+
+    function deleteApp(id) {
+      applications = applications.filter(a => a.id !== id);
+      localStorage.setItem(STORAGE_KEYS.APPS, JSON.stringify(applications));
+      const countEl = document.getElementById('tracker-count');
+      if (countEl) countEl.textContent = applications.length;
+      renderTracker();
+      showToast('Riwayat lamaran dihapus.');
+    }
+
+    function exportBackupJson() {
+      const payload = { profileData, applications };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'auto-apply-reystudio-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh.');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.profileData) {
+            profileData = { ...DEFAULT_PROFILE, ...parsed.profileData };
+            localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profileData));
+            populateProfileForm();
+          }
+          if (Array.isArray(parsed.applications)) {
+            applications = parsed.applications;
+            localStorage.setItem(STORAGE_KEYS.APPS, JSON.stringify(applications));
+            const countEl = document.getElementById('tracker-count');
+            if (countEl) countEl.textContent = applications.length;
+            renderTracker();
+          }
+          syncSuratPreview();
+          updateCvStatusBadge();
+          showToast('Backup JSON berhasil dipulihkan!');
+        } catch (err) {
+          showToast('Format file JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Bootstrap application safely on DOMContentLoaded
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      populateProfileForm();
+      updateCvStatusBadge();
+
+      const slDateEl = document.getElementById('sl-date');
+      if (slDateEl && !slDateEl.value) {
+        slDateEl.value = `${profileData.city || 'Bandung'}, ${formatIndonesianDate()}`;
+      }
+      syncSuratPreview();
+      syncActionLinks();
+
+      document.querySelectorAll('input[name="cvMode"]').forEach(radio => {
+        radio.addEventListener('change', updateCvStatusBadge);
+      });
+
+      ['job-wa', 'out-wa', 'job-email', 'out-email-subject', 'out-email-body'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', syncActionLinks);
+      });
+
+      ['job-salary', 'sl-date', 'sl-perihal', 'sl-lampiran', 'sl-recipient', 'sl-opening', 'sl-body', 'sl-closing', 'sl-attachments'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', syncSuratPreview);
+      });
+    });
+  </script>
+</body>
+</html>
